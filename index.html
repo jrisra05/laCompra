@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Compra</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="La Compra" />
+  <meta name="theme-color" content="#059669" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    #reader video { border-radius: 1rem; object-fit: cover; }
+
+    :root {
+      --t-50: #ecfdf5;
+      --t-100: #d1fae5;
+      --t-200: #a7f3d0;
+      --t-500: #10b981;
+      --t-600: #059669;
+      --t-700: #047857;
+    }
+    .bg-emerald-50 { background-color: var(--t-50) !important; }
+    .bg-emerald-100 { background-color: var(--t-100) !important; }
+    .active\:bg-emerald-100:active { background-color: var(--t-100) !important; }
+    .bg-emerald-600 { background-color: var(--t-600) !important; }
+    .active\:bg-emerald-700:active { background-color: var(--t-700) !important; }
+    .text-emerald-600 { color: var(--t-600) !important; }
+    .text-emerald-700 { color: var(--t-700) !important; }
+    .active\:text-emerald-700:active { color: var(--t-700) !important; }
+    .border-emerald-200 { border-color: var(--t-200) !important; }
+    .border-emerald-600 { border-color: var(--t-600) !important; }
+    .focus\:ring-emerald-500:focus { --tw-ring-color: var(--t-500) !important; }
+    .accent-emerald-600 { accent-color: var(--t-600) !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-bold text-slate-900 leading-tight">La Compra</h1>
+        </div>
+        <p id="syncStatus" class="text-xs text-emerald-600 font-medium truncate">● Conectando...</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="switchTab('ajustes')" title="Ajustes" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button onclick="openScanner()" class="bg-emerald-600 active:bg-emerald-700 text-white px-3 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg><span>Escanear</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-24">
+
+    <!-- TAB: LISTA -->
+    <section id="tabLista" class="space-y-4">
+      <form onsubmit="addManualItem(event)" class="flex gap-2">
+        <input id="manualInput" type="text" placeholder="Escribir artículo (ej. Leche, Aguacate)..."
+          class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit" class="bg-slate-900 active:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold">
+          Añadir
+        </button>
+      </form>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Por comprar (<span id="pendingCount">0</span>)
+          </h2>
+          <button onclick="copyPendingList()" id="copyListBtn"
+            class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg active:bg-emerald-100 flex items-center gap-1">
+            <span>Copiar lista</span>
+          </button>
+        </div>
+        <div id="pendingList" class="space-y-2"></div>
+      </div>
+
+      <div id="doneSection" class="hidden pt-2">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            En el carrito (<span id="doneCount">0</span>)
+          </h2>
+          <button onclick="clearDone()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Limpiar carrito
+          </button>
+        </div>
+        <div id="doneList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: AJUSTES -->
+    <section id="tabAjustes" class="hidden space-y-4">
+      <button onclick="switchTab('lista')" class="text-sm font-semibold text-emerald-700 flex items-center gap-1">
+        ← Volver a la Lista
+      </button>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">🎨 Color de la interfaz</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Elige un color para reemplazar el verde en toda la app. Se guarda en este teléfono.
+        </p>
+        <div class="grid grid-cols-5 gap-2" id="themePicker">
+          <button type="button" onclick="applyTheme('emerald')" data-theme="emerald" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full shadow-sm" style="background:#059669"></span>
+            <span class="text-[11px] font-semibold text-slate-700">Verde</span>
+          </button>
+          <button type="button" onclick="applyTheme('blue')" data-theme="blue" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full shadow-sm" style="background:#2563eb"></span>
+            <span class="text-[11px] font-semibold text-slate-700">Azul</span>
+          </button>
+          <button type="button" onclick="applyTheme('purple')" data-theme="purple" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full shadow-sm" style="background:#7c3aed"></span>
+            <span class="text-[11px] font-semibold text-slate-700">Violeta</span>
+          </button>
+          <button type="button" onclick="applyTheme('rose')" data-theme="rose" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full shadow-sm" style="background:#e11d48"></span>
+            <span class="text-[11px] font-semibold text-slate-700">Rosa</span>
+          </button>
+          <button type="button" onclick="applyTheme('orange')" data-theme="orange" class="flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-200 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full shadow-sm" style="background:#ea580c"></span>
+            <span class="text-[11px] font-semibold text-slate-700">Naranja</span>
+          </button>
+        </div>
+      </div>
+
+
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">🤖 Gemini Vision</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Pega tu API Key gratuita de Google AI Studio. Se guarda solo en este teléfono y no se sube a la Web.
+        </p>
+        <button type="button" onclick="openApiKeyTutorial()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 py-2 rounded-xl text-xs font-semibold active:bg-emerald-100">
+          ¿Cómo crear mi API Key? (Ver tutorial)
+        </button>
+        <div class="flex gap-2">
+          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..."
+            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="toggleKeyBtn" onclick="toggleKeyVisibility()"
+            class="px-3 py-2 bg-slate-200 active:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700">
+            Ver
+          </button>
+        </div>
+        <button onclick="saveGeminiKey()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold">
+          Guardar API Key en este teléfono
+        </button>
+        <p id="geminiKeyStatus" class="text-xs text-slate-500"></p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">📁 Carpeta en Firebase</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Nombre visible de tu lista en Firebase. Quien use este mismo nombre verá y editará la lista; si compartes con otra persona, que use otro nombre.
+        </p>
+        <div class="flex gap-2">
+          <input id="secretCodeInput" type="text" placeholder="Ej. familia-rivera-9821"
+            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button onclick="saveFirebaseConfig()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold">
+          Guardar código y conectar
+        </button>
+        <p id="secretCodeStatus" class="text-xs text-slate-500"></p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">🔥 Firebase (URL Base)</h2>
+        <p class="text-xs text-slate-600">
+          URL base de tu Realtime Database. No necesitas cambiarla a menos que crees otra base de datos.
+        </p>
+        <input id="fbUrlInput" type="url"
+          class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button onclick="saveFirebaseConfig()" class="w-full bg-slate-900 active:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-semibold">
+          Guardar y reconectar
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1.5">
+        <h2 class="font-bold text-slate-900">Acerca de La Compra</h2>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.0</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Creado por:</span> Israel Rivera · Generado con Gemini</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Fecha de publicación:</span> 24 de diciembre de 2026</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2 z-20">
+    <div class="max-w-xs mx-auto flex items-center justify-center gap-12">
+      <button onclick="openReceiptModal()" id="navRecibo" class="flex flex-col items-center text-emerald-600 active:text-emerald-700 font-semibold text-xs gap-1">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        <span>Recibo</span>
+      </button>
+      <button onclick="openScanner()" title="Escanear" class="-mt-6 w-14 h-14 rounded-full bg-emerald-600 active:bg-emerald-700 text-white shadow-lg flex items-center justify-center border-4 border-white flex-shrink-0">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg>
+      </button>
+      <button onclick="openRecipeModal()" id="navReceta" class="flex flex-col items-center text-emerald-600 active:text-emerald-700 font-semibold text-xs gap-1">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        <span>Receta</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Scanner Modal -->
+  <div id="scannerModal" class="hidden fixed inset-0 bg-black/80 z-40 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Escanear o Fotografiar</h3>
+        <button onclick="closeScanner()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div id="reader" class="w-full overflow-hidden rounded-2xl bg-slate-900 min-h-[220px]"></div>
+
+      <p id="scannerMsg" class="text-xs text-center text-slate-600 min-h-[1.25rem] break-words">
+        Apunta al código de barras o toma una foto del producto.
+      </p>
+
+      <!-- Botón de Gemini Vision -->
+      <div class="pt-1 flex flex-col gap-2">
+        <label class="w-full bg-indigo-600 active:bg-indigo-700 text-white py-3 rounded-xl text-sm font-semibold text-center cursor-pointer shadow-sm">
+          ✨ Tomar foto del producto (IA)
+          <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+        </label>
+        <button onclick="closeScanner()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Recipe Modal -->
+  <div id="recipeModal" class="hidden fixed inset-0 bg-black/80 z-40 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-slate-900">📖 Ingredientes de Receta</h3>
+        <button onclick="closeRecipeModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <p id="recipeMsg" class="text-xs text-slate-600 leading-relaxed flex-shrink-0">
+        Toma una foto de una receta o elige una imagen guardada. La IA agrupará los ingredientes duplicados y te avisará si ya tienes alguno en tu lista.
+      </p>
+
+      <div id="recipeUploadBtns" class="flex flex-col gap-2 flex-shrink-0">
+        <label class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-3 rounded-xl text-sm font-semibold text-center cursor-pointer shadow-sm">
+          📸 Subir o tomar foto de receta
+          <input id="recipePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleRecipePhoto(event)" />
+        </label>
+      </div>
+
+      <!-- Preview list of extracted ingredients -->
+      <div id="recipeReviewSection" class="hidden flex-1 overflow-y-auto space-y-2 pr-1">
+        <div id="recipeItemsList" class="space-y-2"></div>
+      </div>
+
+      <div id="recipeActionBtns" class="hidden flex gap-2 pt-2 border-t border-slate-100 flex-shrink-0">
+        <button onclick="resetRecipeModal()" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold">
+          Otra foto
+        </button>
+        <button onclick="confirmAddRecipeItems()" class="flex-1 bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-sm">
+          Añadir seleccionados
+        </button>
+      </div>
+
+      <button id="recipeCancelBtn" onclick="closeRecipeModal()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Receipt Modal (V2.8) -->
+  <div id="receiptModal" class="hidden fixed inset-0 bg-black/80 z-40 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+          <span class="text-emerald-600"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>
+          Escanear Recibo
+        </h3>
+        <button onclick="closeReceiptModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <p id="receiptMsg" class="text-xs text-slate-600 leading-relaxed flex-shrink-0">
+        Toma una foto de tu recibo de compra o súbela desde tus fotos. La IA identificará qué artículos de tu lista ya compraste para que los marques o elimines.
+      </p>
+
+      <div id="receiptUploadBtns" class="flex flex-col gap-2 flex-shrink-0">
+        <label class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-3 rounded-xl text-sm font-semibold text-center cursor-pointer shadow-sm">
+          Subir o tomar foto del recibo
+          <input id="receiptPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleReceiptPhoto(event)" />
+        </label>
+      </div>
+
+      <div id="receiptReviewSection" class="hidden flex-1 overflow-y-auto space-y-2 pr-1">
+        <div id="receiptMatchesList" class="space-y-2"></div>
+        <div id="receiptExtrasBox" class="hidden pt-2 border-t border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Otros artículos en el recibo</p>
+          <ul id="receiptExtrasList" class="text-xs text-slate-500 space-y-1 pl-1"></ul>
+        </div>
+      </div>
+
+      <div id="receiptActionBtns" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-100 flex-shrink-0">
+        <div class="flex gap-2">
+          <button onclick="applyReceiptAction('done')" class="flex-1 bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-sm">
+            Marcar en carrito
+          </button>
+          <button onclick="applyReceiptAction('delete')" class="flex-1 bg-rose-600 active:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-sm">
+            Eliminar de lista
+          </button>
+        </div>
+        <button onclick="resetReceiptModal()" class="w-full bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-semibold">
+          Otra foto
+        </button>
+      </div>
+
+      <button id="receiptCancelBtn" onclick="closeReceiptModal()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+
+  <!-- API Key Tutorial Modal (V2.8.5) -->
+  <div id="apiKeyTutorialModal" class="hidden fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-slate-900">Tutorial: Crear API Key</h3>
+        <button onclick="closeApiKeyTutorial()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs text-slate-700 leading-relaxed">
+        <p class="text-slate-600">
+          Sigue estos pasos para sacar tu propia API Key gratuita en <b>Google AI Studio</b> (toma menos de 1 minuto):
+        </p>
+
+        <ol class="space-y-2.5 list-decimal list-inside">
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            <b>Abre Google AI Studio</b> e inicia sesión con tu cuenta de Google.
+            <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer"
+              class="mt-2 block w-full text-center bg-emerald-600 active:bg-emerald-700 text-white py-2 rounded-lg font-semibold">
+              Ir a Google AI Studio →
+            </a>
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            Pulsa el botón <b>«Crear clave de API»</b> (<i>Create API key</i>).
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            En <b>«Asigna un nombre a la clave»</b>, escribe por ejemplo <code>La Compra</code> (o deja el nombre sugerido).
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            En <b>«Elige un proyecto importado»</b>, selecciona un proyecto existente (como <i>Default Gemini Project</i>) o pulsa <b>«+ Crear proyecto»</b> para crear uno nuevo.
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            Pulsa <b>Crear clave</b> y luego copia el código que empieza por <code>AIzaSy...</code>.
+          </li>
+          <li class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700">
+            <b>Vuelve aquí a La Compra</b>, pega la clave en la caja de <b>Gemini Vision</b> y pulsa <b>«Guardar API Key en este teléfono»</b>.
+          </li>
+        </ol>
+
+        <p class="text-[11px] text-slate-500">
+          La clave es gratuita para uso personal y se guarda únicamente en este dispositivo.
+        </p>
+      </div>
+
+      <button onclick="closeApiKeyTutorial()" class="w-full bg-slate-900 active:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_FB_URL = "https://la-compra-5d4bb-default-rtdb.firebaseio.com";
+    let fbUrl = localStorage.getItem("lc_fb_url") || DEFAULT_FB_URL;
+    let secretCode = (localStorage.getItem("lc_secret_code") || "").trim();
+    let items = {};
+    let html5QrCode = null;
+    let isScanning = false;
+    let pollTimer = null;
+
+    function getListNode() {
+      const safe = secretCode.replace(/[^a-zA-Z0-9_-]/g, "");
+      return safe ? `listas/${safe}` : null;
+    }
+
+    // Inicialización
+    document.getElementById("fbUrlInput").value = fbUrl;
+    document.getElementById("secretCodeInput").value = secretCode;
+    const savedKey = localStorage.getItem("lc_gemini_key") || "";
+    document.getElementById("geminiKeyInput").value = savedKey;
+    updateGeminiKeyStatus();
+    updateSecretCodeStatus();
+    if (!getListNode()) {
+      switchTab("ajustes");
+      document.getElementById("syncStatus").textContent = "● Configura tu código en ⚙️";
+      document.getElementById("syncStatus").className = "text-xs text-amber-600 font-medium truncate";
+    } else {
+      loadItems();
+    }
+    pollTimer = setInterval(() => { if (getListNode()) loadItems(); }, 4000);
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("geminiKeyInput");
+      const btn = document.getElementById("toggleKeyBtn");
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Ocultar" : "Ver";
+    }
+
+    function updateGeminiKeyStatus() {
+      const k = localStorage.getItem("lc_gemini_key");
+      const el = document.getElementById("geminiKeyStatus");
+      if (k) {
+        el.textContent = "✅ API Key guardada en este dispositivo.";
+        el.className = "text-xs text-emerald-600 font-medium";
+      } else {
+        el.textContent = "⚠️ Aún no has configurado tu API Key de Gemini.";
+        el.className = "text-xs text-amber-600 font-medium";
+      }
+    }
+
+    function saveGeminiKey() {
+      const k = document.getElementById("geminiKeyInput").value.trim();
+      if (!k) {
+        localStorage.removeItem("lc_gemini_key");
+      } else {
+        localStorage.setItem("lc_gemini_key", k);
+      }
+      updateGeminiKeyStatus();
+    }
+
+    function toggleCodeVisibility() {
+      const input = document.getElementById("secretCodeInput");
+      const btn = document.getElementById("toggleCodeBtn");
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Ocultar" : "Ver";
+    }
+
+    function updateSecretCodeStatus() {
+      const el = document.getElementById("secretCodeStatus");
+      if (!el) return;
+      const node = getListNode();
+      if (node) {
+        el.textContent = `✅ Conectado a carpeta: ${node}`;
+        el.className = "text-xs text-emerald-600 font-medium";
+      } else {
+        el.textContent = "⚠️ Escribe un código secreto (letras, números o guiones) para activar tu lista.";
+        el.className = "text-xs text-amber-600 font-medium";
+      }
+    }
+
+    function saveFirebaseConfig() {
+      const u = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      const code = document.getElementById("secretCodeInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!u) return;
+      if (!code) {
+        alert("Escribe un código secreto válido (solo letras, números, - o _).");
+        return;
+      }
+      fbUrl = u;
+      secretCode = code;
+      localStorage.setItem("lc_fb_url", u);
+      localStorage.setItem("lc_secret_code", code);
+      updateSecretCodeStatus();
+      loadItems();
+      switchTab("lista");
+    }
+
+    function switchTab(tab) {
+      const isLista = tab === "lista";
+      document.getElementById("tabLista").classList.toggle("hidden", !isLista);
+      document.getElementById("tabAjustes").classList.toggle("hidden", isLista);
+      const navLista = document.getElementById("navLista");
+      if (navLista) {
+        navLista.className = `flex flex-col items-center font-semibold text-xs gap-0.5 ${isLista ? "text-emerald-600" : "text-slate-400"}`;
+      }
+      const navAjustes = document.getElementById("navAjustes");
+      if (navAjustes) {
+        navAjustes.className = `flex flex-col items-center font-semibold text-xs gap-0.5 ${!isLista ? "text-emerald-600" : "text-slate-400"}`;
+      }
+      window.scrollTo(0, 0);
+    }
+
+    async function loadItems() {
+      const node = getListNode();
+      if (!node) return;
+      try {
+        const res = await fetch(`${fbUrl}/${node}.json`);
+        if (!res.ok) throw new Error("Error de red");
+        items = (await res.json()) || {};
+        document.getElementById("syncStatus").textContent = "● Sincronizado (Privado)";
+        document.getElementById("syncStatus").className = "text-xs text-emerald-600 font-medium truncate";
+        renderList();
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "● Sin conexión a Firebase";
+        document.getElementById("syncStatus").className = "text-xs text-rose-500 font-medium truncate";
+      }
+    }
+
+    function renderList() {
+      const entries = Object.entries(items);
+      const pending = entries.filter(([, v]) => !v.done);
+      const done = entries.filter(([, v]) => v.done);
+
+      document.getElementById("pendingCount").textContent = pending.length;
+      document.getElementById("doneCount").textContent = done.length;
+
+      const pendingEl = document.getElementById("pendingList");
+      if (pending.length === 0) {
+        pendingEl.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Tu lista está vacía.<br/>Escanea un código o usa <b>Tomar foto (IA)</b>.</div>`;
+      } else {
+        pendingEl.innerHTML = pending.map(([id, item]) => rowTemplate(id, item, false)).join("");
+      }
+
+      const doneSection = document.getElementById("doneSection");
+      doneSection.classList.toggle("hidden", done.length === 0);
+      document.getElementById("doneList").innerHTML = done.map(([id, item]) => rowTemplate(id, item, true)).join("");
+    }
+
+    function rowTemplate(id, item, isDone) {
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm ${isDone ? "opacity-60" : ""}">
+          <button onclick="toggleDone('${id}', ${!isDone})"
+            class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300"}">
+            ${isDone ? "✓" : ""}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-900 truncate ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
+            ${item.source ? `<p class="text-[11px] text-slate-400">${escapeHtml(item.source)}</p>` : ""}
+          </div>
+          ${!isDone ? `<a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
+             target="walmart_search"
+             title="Buscar en Walmart"
+             class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
+            W
+          </a>` : ""}
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
+            <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
+            <button onclick="changeQty('${id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function replaceItemName(matchedName, newName, barcode = null, source = null) {
+      const existing = Object.entries(items).find(([, v]) =>
+        v.name.toLowerCase() === matchedName.toLowerCase()
+      );
+      if (!existing) {
+        await addItemByName(newName, barcode, source || "Manual");
+        return;
+      }
+      const [id, item] = existing;
+      const updates = { name: newName.trim() };
+      if (barcode) updates.barcode = barcode;
+      if (source) updates.source = source;
+      // Preserve note/recipe source if needed, or update source
+      if (item.source && item.source.startsWith("📖 Receta") && source) {
+        updates.source = `${source} · ${item.source}`;
+      }
+      await fetch(`${fbUrl}/${getListNode()}/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify(updates)
+      });
+      await loadItems();
+    }
+
+    async function addItemByName(name, barcode = null, source = "Manual") {
+      if (!getListNode()) {
+        alert("Primero configura tu código secreto en Ajustes (⚙️).");
+        switchTab("ajustes");
+        return;
+      }
+      const cleanName = name.trim();
+      if (!cleanName) return;
+
+      const existing = Object.entries(items).find(([, v]) =>
+        (barcode && v.barcode === barcode) || v.name.toLowerCase() === cleanName.toLowerCase()
+      );
+
+      if (existing) {
+        const [id, item] = existing;
+        const newQty = (item.qty || 1) + 1;
+        await fetch(`${fbUrl}/${getListNode()}/${id}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ qty: newQty, done: false })
+        });
+      } else {
+        await fetch(`${fbUrl}/${getListNode()}.json`, {
+          method: "POST",
+          body: JSON.stringify({
+            name: cleanName,
+            qty: 1,
+            done: false,
+            barcode: barcode || null,
+            source,
+            ts: Date.now()
+          })
+        });
+      }
+      await loadItems();
+    }
+
+    async function addManualItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("manualInput");
+      if (!input.value.trim()) return;
+      await addItemByName(input.value, null, "Manual");
+      input.value = "";
+    }
+
+    async function toggleDone(id, done) {
+      await fetch(`${fbUrl}/${getListNode()}/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ done })
+      });
+      await loadItems();
+    }
+
+    async function changeQty(id, delta) {
+      const item = items[id];
+      if (!item) return;
+      const newQty = (item.qty || 1) + delta;
+      if (newQty <= 0) {
+        await fetch(`${fbUrl}/${getListNode()}/${id}.json`, { method: "DELETE" });
+      } else {
+        await fetch(`${fbUrl}/${getListNode()}/${id}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ qty: newQty })
+        });
+      }
+      await loadItems();
+    }
+
+    async function copyPendingList() {
+      const pending = Object.entries(items).filter(([, v]) => !v.done);
+      const btn = document.getElementById("copyListBtn");
+      if (pending.length === 0) {
+        alert("No hay artículos pendientes para copiar.");
+        return;
+      }
+      const text = pending.map(([, item]) => `${item.qty || 1}x ${item.name}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (btn) {
+        const prev = btn.innerHTML;
+        btn.innerHTML = "<span>✅ Copiada</span>";
+        setTimeout(() => { btn.innerHTML = prev; }, 1800);
+      }
+    }
+
+    async function clearDone() {
+      const doneEntries = Object.entries(items).filter(([, v]) => v.done);
+      for (const [id] of doneEntries) {
+        await fetch(`${fbUrl}/${getListNode()}/${id}.json`, { method: "DELETE" });
+      }
+      await loadItems();
+    }
+
+    // Escáner de código de barras
+    function openScanner() {
+      document.getElementById("scannerModal").classList.remove("hidden");
+      document.getElementById("scannerMsg").textContent = "Apunta al código de barras o toma una foto del producto.";
+      document.getElementById("scannerMsg").className = "text-xs text-center text-slate-600 min-h-[1.25rem] break-words";
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 140 } },
+        onBarcodeScanned
+      ).then(() => { isScanning = true; }).catch(() => {
+        document.getElementById("scannerMsg").textContent = "Cámara no disponible para barras. Usa 'Tomar foto (IA)'.";
+      });
+    }
+
+    function closeScanner() {
+      document.getElementById("scannerModal").classList.add("hidden");
+      if (html5QrCode && isScanning) {
+        html5QrCode.stop().then(() => { isScanning = false; }).catch(() => {});
+      }
+    }
+
+    async function checkDuplicateWithGemini(candidateName) {
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      const currentList = Object.values(items).map(v => v.name);
+      if (!apiKey || currentList.length === 0) return null;
+
+      try {
+        const listText = currentList.map(n => `- ${n}`).join("\n");
+        const promptText = `Compara este producto escaneado: "${candidateName}"
+con mi lista actual de compras:
+${listText}
+
+Si es el mismo producto (aunque esté en otro idioma, con/sin marca o descrito distinto) que UNO de los artículos de la lista, responde EXACTAMENTE con este formato:
+EXISTE|nombre exacto de la lista
+
+Si NO está en la lista, responde EXACTAMENTE: NO`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        if (text.startsWith("EXISTE|")) {
+          return text.replace("EXISTE|", "").trim();
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function handleScannedProduct(pName, code, source) {
+      const matchedName = await checkDuplicateWithGemini(pName);
+      if (matchedName) {
+        if (pName.toLowerCase() !== matchedName.toLowerCase()) {
+          const replace = confirm(
+            `Ya tienes "${matchedName}" en tu lista.\n\n¿Quieres REEMPLAZAR el nombre por "${pName}"?\n(Pulsa Aceptar para reemplazar, o Cancelar para mantener "${matchedName}")`
+          );
+          if (replace) {
+            await replaceItemName(matchedName, pName, code, source);
+            return;
+          }
+        }
+        const confirmAdd = confirm(`¿Quieres sumar +1 a la cantidad de "${matchedName}"?`);
+        if (confirmAdd) {
+          await addItemByName(matchedName, code, source);
+        }
+        return;
+      }
+      await addItemByName(pName, code, source);
+    }
+
+    async function onBarcodeScanned(code) {
+      closeScanner();
+      const catRes = await fetch(`${fbUrl}/catalog/${code}.json`);
+      const catName = await catRes.json();
+      if (catName) {
+        await handleScannedProduct(catName, code, "Catálogo");
+        return;
+      }
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
+        const data = await res.json();
+        if (data.status === 1 && data.product?.product_name) {
+          const brand = (data.product.brands || "").split(",")[0].trim();
+          const rawName = data.product.product_name.trim();
+          const pName = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+            ? `${brand} - ${rawName}`
+            : rawName;
+          await fetch(`${fbUrl}/catalog/${code}.json`, { method: "PUT", body: JSON.stringify(pName) });
+          await handleScannedProduct(pName, code, "Código de barras");
+          return;
+        }
+      } catch (e) {}
+      const manual = prompt(`Código ${code} no encontrado. ¿Qué producto es?`);
+      if (manual && manual.trim()) {
+        await fetch(`${fbUrl}/catalog/${code}.json`, { method: "PUT", body: JSON.stringify(manual.trim()) });
+        await handleScannedProduct(manual.trim(), code, "Manual");
+      }
+    }
+
+    // Comprime la imagen para evitar errores de tamaño en iPhone
+    function compressImageToBase64(file, maxSize = 1024, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl.split(",")[1]);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("No se pudo procesar la foto."));
+        };
+        img.src = url;
+      });
+    }
+
+    // Reconocimiento por foto con Gemini Vision
+    async function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        closeScanner();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("scannerMsg");
+      msgEl.className = "text-xs text-center text-indigo-600 font-medium min-h-[1.25rem] break-words";
+      msgEl.textContent = "⏳ Analizando foto con Gemini Vision...";
+
+      try {
+        const base64 = await compressImageToBase64(file);
+        const currentList = Object.entries(items).map(([id, v]) => ({ id, name: v.name }));
+        const listText = currentList.length > 0
+          ? currentList.map(i => `- ${i.name}`).join("\n")
+          : "(lista vacía)";
+
+        const promptText = `Identifica qué producto de supermercado o alimento aparece en esta foto.
+Además, compara con mi lista actual de compras:
+${listText}
+
+Primero identifica el producto en español con el formato "Marca - Descripción corta del producto" (ej. 'Elmer's - Pegamento Escolar', 'Suiza - Leche Entera', 'Kraft - Queso Parmesano'). Si no tiene marca visible (como una fruta), usa solo la descripción (ej. 'Manzana roja').
+
+Si el producto de la foto es el mismo (aunque esté en otro idioma, con/sin marca o descrito distinto) que UNO de los artículos de la lista, responde EXACTAMENTE con este formato:
+EXISTE|nombre exacto de la lista|Marca - Descripción corta del producto
+
+Si NO está en la lista, responde ÚNICAMENTE con el nombre en formato "Marca - Descripción corta del producto". Sin punto final ni explicaciones.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        }
+        const detected = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!detected) throw new Error("Gemini no pudo identificar el producto en la foto.");
+
+        closeScanner();
+        if (detected.startsWith("EXISTE|")) {
+          const parts = detected.split("|");
+          const matchedName = (parts[1] || "").trim();
+          const detailedName = (parts[2] || "").trim();
+          if (detailedName && detailedName.toLowerCase() !== matchedName.toLowerCase()) {
+            const replace = confirm(
+              `Ya tienes "${matchedName}" en tu lista.\n\n¿Quieres REEMPLAZAR el nombre por "${detailedName}"?\n(Pulsa Aceptar para reemplazar, o Cancelar para mantener "${matchedName}")`
+            );
+            if (replace) {
+              await replaceItemName(matchedName, detailedName, null, "✨ Gemini Vision");
+              return;
+            }
+          }
+          const confirmAdd = confirm(`¿Quieres sumar +1 a la cantidad de "${matchedName}"?`);
+          if (confirmAdd) {
+            await addItemByName(matchedName, null, "✨ Gemini Vision");
+          }
+        } else {
+          const confirmed = prompt("Gemini detectó este producto (puedes editarlo si quieres):", detected);
+          if (confirmed && confirmed.trim()) {
+            await addItemByName(confirmed.trim(), null, "✨ Gemini Vision");
+          }
+        }
+      } catch (err) {
+        msgEl.className = "text-xs text-center text-rose-600 font-medium min-h-[1.25rem] break-words";
+        msgEl.textContent = "❌ " + (err.message || "Error desconocido al analizar la foto.");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    // ==============================
+    // FUNCIONALIDAD: RECETAS (V2.2)
+    // ==============================
+    let pendingRecipeItems = [];
+
+    function openRecipeModal() {
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes (⚙️).");
+        switchTab("ajustes");
+        return;
+      }
+      resetRecipeModal();
+      document.getElementById("recipeModal").classList.remove("hidden");
+    }
+
+    function closeRecipeModal() {
+      document.getElementById("recipeModal").classList.add("hidden");
+    }
+
+    function resetRecipeModal() {
+      pendingRecipeItems = [];
+      const msgEl = document.getElementById("recipeMsg");
+      msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+      msgEl.textContent = "Toma una foto de una receta o elige una imagen guardada. La IA agrupará los ingredientes duplicados y te avisará si ya tienes alguno en tu lista.";
+      document.getElementById("recipeUploadBtns").classList.remove("hidden");
+      document.getElementById("recipeReviewSection").classList.add("hidden");
+      document.getElementById("recipeActionBtns").classList.add("hidden");
+      document.getElementById("recipeCancelBtn").classList.remove("hidden");
+      document.getElementById("recipeItemsList").innerHTML = "";
+    }
+
+    async function handleRecipePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        closeRecipeModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("recipeMsg");
+      msgEl.className = "text-xs text-indigo-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = "⏳ Leyendo receta y agrupando ingredientes con Gemini Vision...";
+      document.getElementById("recipeUploadBtns").classList.add("hidden");
+
+      try {
+        const base64 = await compressImageToBase64(file, 1400, 0.8);
+        const currentList = Object.entries(items).map(([id, v]) => ({ id, name: v.name, qty: v.qty || 1 }));
+        const listText = currentList.length > 0
+          ? currentList.map(i => `- ${i.name} (qty: ${i.qty})`).join("\n")
+          : "(lista vacía)";
+
+        const promptText = `Analiza la receta en esta imagen y extrae TODOS los ingredientes necesarios para comprar en el supermercado.
+Reglas IMPORTANTES:
+1. Si un mismo ingrediente aparece repetido en varias partes o porciones de la receta (por ejemplo: azúcar en la masa y azúcar en el glaseado), ÚNELO en UNA SOLA entrada y suma/combina sus cantidades o pon una nota clara (ej. "1 taza + 1/2 taza").
+2. Escribe el nombre corto y claro del ingrediente en español (sin medidas dentro del nombre; las medidas van en "note").
+3. Compara cada ingrediente con mi lista actual de compras:
+${listText}
+Si el ingrediente ya está en mi lista actual (aunque esté escrito distinto o en otro idioma), pon el nombre EXACTO de mi lista en el campo "matchedName". Si NO está en mi lista, pon null en "matchedName".
+
+Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdown), con esta estructura exacta:
+[
+  { "name": "Azúcar", "note": "1 taza + 1/2 taza", "matchedName": null }
+]`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        }
+
+        let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        rawText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
+
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("No se encontraron ingredientes en la imagen.");
+        }
+
+        pendingRecipeItems = parsed.map((item, idx) => ({
+          idx,
+          name: String(item.name || "").trim(),
+          note: String(item.note || "").trim(),
+          matchedName: item.matchedName ? String(item.matchedName).trim() : null,
+          // Si ya existe en la lista, lo dejamos desmarcado por defecto para que el usuario decida
+          checked: !item.matchedName
+        })).filter(i => i.name.length > 0);
+
+        renderRecipeReview();
+      } catch (err) {
+        msgEl.className = "text-xs text-rose-600 font-medium leading-relaxed flex-shrink-0";
+        msgEl.textContent = "❌ " + (err.message || "Error al analizar la receta.");
+        document.getElementById("recipeUploadBtns").classList.remove("hidden");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function renderRecipeReview() {
+      const msgEl = document.getElementById("recipeMsg");
+      const dupCount = pendingRecipeItems.filter(i => i.matchedName).length;
+      msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+      msgEl.textContent = dupCount > 0
+        ? `Se encontraron ${pendingRecipeItems.length} ingredientes (${dupCount} ya están en tu lista). Marca los que quieras añadir:`
+        : `Se encontraron ${pendingRecipeItems.length} ingredientes agrupados. Revisa y pulsa Añadir:`;
+
+      const listEl = document.getElementById("recipeItemsList");
+      listEl.innerHTML = pendingRecipeItems.map(item => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${item.matchedName ? "bg-amber-50 border-amber-200" : "bg-slate-50 border-slate-200"} cursor-pointer">
+          <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleRecipeItem(${item.idx}, this.checked)"
+            class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-900 leading-tight">${escapeHtml(item.name)}</p>
+            ${item.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.note)}</p>` : ""}
+            ${item.matchedName ? `<p class="text-[11px] text-amber-700 font-medium mt-0.5">⚠️ Ya está en tu lista como "${escapeHtml(item.matchedName)}" (marcar suma +1)</p>` : ""}
+          </div>
+        </label>
+      `).join("");
+
+      document.getElementById("recipeReviewSection").classList.remove("hidden");
+      document.getElementById("recipeActionBtns").classList.remove("hidden");
+      document.getElementById("recipeCancelBtn").classList.add("hidden");
+    }
+
+    function toggleRecipeItem(idx, checked) {
+      const target = pendingRecipeItems.find(i => i.idx === idx);
+      if (target) target.checked = checked;
+    }
+
+    async function confirmAddRecipeItems() {
+      const selected = pendingRecipeItems.filter(i => i.checked);
+      if (selected.length === 0) {
+        closeRecipeModal();
+        return;
+      }
+      if (!getListNode()) {
+        alert("Primero configura tu código secreto en Ajustes (⚙️).");
+        closeRecipeModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("recipeMsg");
+      msgEl.className = "text-xs text-emerald-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = `⏳ Añadiendo ${selected.length} ingredientes a tu lista...`;
+
+      for (const item of selected) {
+        const targetName = item.matchedName ? item.matchedName : item.name;
+        const sourceLabel = item.note ? `📖 Receta (${item.note})` : "📖 Receta";
+        await addItemByName(targetName, null, sourceLabel);
+      }
+
+      closeRecipeModal();
+    }
+
+
+    // ==============================
+    // FUNCIONALIDAD: RECIBOS (V2.8)
+    // ==============================
+    let pendingReceiptMatches = [];
+
+    function openReceiptModal() {
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        switchTab("ajustes");
+        return;
+      }
+      resetReceiptModal();
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receiptModal").classList.add("hidden");
+    }
+
+    function resetReceiptModal() {
+      pendingReceiptMatches = [];
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+      msgEl.textContent = "Toma una foto de tu recibo de compra o súbela desde tus fotos. La IA identificará qué artículos de tu lista ya compraste para que los marques o elimines.";
+      document.getElementById("receiptUploadBtns").classList.remove("hidden");
+      document.getElementById("receiptReviewSection").classList.add("hidden");
+      document.getElementById("receiptActionBtns").classList.add("hidden");
+      document.getElementById("receiptCancelBtn").classList.remove("hidden");
+      document.getElementById("receiptMatchesList").innerHTML = "";
+      document.getElementById("receiptExtrasBox").classList.add("hidden");
+      document.getElementById("receiptExtrasList").innerHTML = "";
+    }
+
+    async function handleReceiptPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        closeReceiptModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const pendingEntries = Object.entries(items).filter(([, v]) => !v.done);
+      if (pendingEntries.length === 0) {
+        alert("Tu lista de compras pendientes está vacía. No hay nada que comparar con el recibo.");
+        closeReceiptModal();
+        return;
+      }
+
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-indigo-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = "⏳ Leyendo recibo y comparando con tu lista...";
+      document.getElementById("receiptUploadBtns").classList.add("hidden");
+
+      try {
+        const base64 = await compressImageToBase64(file, 1600, 0.85);
+        const listText = pendingEntries.map(([id, v]) => `- [${id}] ${v.name}`).join("\n");
+
+        const promptText = `Analiza este recibo de compra de supermercado.
+Compara los artículos que aparecen en el recibo con mi lista de artículos PENDIENTES:
+${listText}
+
+Reglas IMPORTANTES:
+1. Los recibos suelen tener abreviaturas o estar en inglés (ej. "HERSHEY'S MILK CHOCOLATE XL" coincide con "Hershey bar", "JET PUFFED MARSHMALLOW" coincide con "Marshmallows", "BAKING C" coincide con "Chocolate chips").
+2. En "matched", incluye SOLO los artículos de mi lista que SÍ fueron comprados en este recibo, usando el "id" exacto entre corchetes y el "listName" exacto de mi lista.
+3. En "extras", incluye los demás productos del recibo que NO están en mi lista (ignora impuestos, subtotales, totales o información de pago).
+
+Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdown), con esta estructura exacta:
+{
+  "matched": [
+    { "id": "id_exacto", "listName": "Nombre en mi lista", "receiptItem": "TEXTO DEL RECIBO", "price": "3.49" }
+  ],
+  "extras": [
+    { "receiptItem": "TEXTO DEL RECIBO", "price": "4.79" }
+  ]
+}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        }
+
+        let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        rawText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
+
+        const parsed = JSON.parse(rawText);
+        const matched = Array.isArray(parsed.matched) ? parsed.matched : [];
+        const extras = Array.isArray(parsed.extras) ? parsed.extras : [];
+
+        pendingReceiptMatches = matched
+          .filter(m => m.id && items[m.id])
+          .map((m, idx) => ({
+            idx,
+            id: m.id,
+            listName: items[m.id].name,
+            receiptItem: String(m.receiptItem || "").trim(),
+            price: String(m.price || "").trim(),
+            checked: true
+          }));
+
+        renderReceiptReview(extras);
+      } catch (err) {
+        msgEl.className = "text-xs text-rose-600 font-medium leading-relaxed flex-shrink-0";
+        msgEl.textContent = "❌ " + (err.message || "Error al analizar el recibo.");
+        document.getElementById("receiptUploadBtns").classList.remove("hidden");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function renderReceiptReview(extras) {
+      const msgEl = document.getElementById("receiptMsg");
+      const listEl = document.getElementById("receiptMatchesList");
+
+      if (pendingReceiptMatches.length === 0) {
+        msgEl.className = "text-xs text-amber-700 font-medium leading-relaxed flex-shrink-0";
+        msgEl.textContent = "No se encontraron coincidencias entre el recibo y tus artículos pendientes.";
+        listEl.innerHTML = "";
+        document.getElementById("receiptActionBtns").classList.add("hidden");
+        document.getElementById("receiptUploadBtns").classList.remove("hidden");
+        document.getElementById("receiptCancelBtn").classList.remove("hidden");
+      } else {
+        msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+        msgEl.textContent = `Se encontraron ${pendingReceiptMatches.length} artículos de tu lista en el recibo. Selecciona los que quieras actualizar:`;
+        listEl.innerHTML = pendingReceiptMatches.map(item => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border bg-emerald-50 border-emerald-200 cursor-pointer">
+            <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleReceiptItem(${item.idx}, this.checked)"
+              class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-slate-900 leading-tight">${escapeHtml(item.listName)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">Recibo: ${escapeHtml(item.receiptItem)}${item.price ? ` · $${escapeHtml(item.price)}` : ""}</p>
+            </div>
+          </label>
+        `).join("");
+        document.getElementById("receiptActionBtns").classList.remove("hidden");
+        document.getElementById("receiptCancelBtn").classList.add("hidden");
+      }
+
+      const extrasBox = document.getElementById("receiptExtrasBox");
+      const extrasList = document.getElementById("receiptExtrasList");
+      if (extras.length > 0) {
+        extrasList.innerHTML = extras.map(e =>
+          `<li>• ${escapeHtml(String(e.receiptItem || ""))}${e.price ? ` <span class="text-slate-400">($${escapeHtml(String(e.price))})</span>` : ""}</li>`
+        ).join("");
+        extrasBox.classList.remove("hidden");
+      } else {
+        extrasBox.classList.add("hidden");
+      }
+
+      document.getElementById("receiptReviewSection").classList.remove("hidden");
+    }
+
+    function toggleReceiptItem(idx, checked) {
+      const target = pendingReceiptMatches.find(i => i.idx === idx);
+      if (target) target.checked = checked;
+    }
+
+    async function applyReceiptAction(mode) {
+      const selected = pendingReceiptMatches.filter(i => i.checked);
+      if (selected.length === 0) {
+        closeReceiptModal();
+        return;
+      }
+      if (!getListNode()) {
+        alert("Primero configura tu código secreto en Ajustes.");
+        closeReceiptModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-emerald-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = mode === "delete"
+        ? `⏳ Eliminando ${selected.length} artículos de tu lista...`
+        : `⏳ Marcando ${selected.length} artículos en el carrito...`;
+
+      for (const item of selected) {
+        if (mode === "delete") {
+          await fetch(`${fbUrl}/${getListNode()}/${item.id}.json`, { method: "DELETE" });
+        } else {
+          await fetch(`${fbUrl}/${getListNode()}/${item.id}.json`, {
+            method: "PATCH",
+            body: JSON.stringify({ done: true })
+          });
+        }
+      }
+      await loadItems();
+      closeReceiptModal();
+    }
+
+
+    // ==============================
+    // TEMA DE COLOR (V2.8.4)
+    // ==============================
+    const THEMES = {
+      emerald: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 500: '#10b981', 600: '#059669', 700: '#047857' },
+      blue:    { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+      purple:  { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9' },
+      rose:    { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c' },
+      orange:  { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' }
+    };
+
+    function applyTheme(name) {
+      const t = THEMES[name] || THEMES.emerald;
+      const root = document.documentElement;
+      root.style.setProperty('--t-50', t[50]);
+      root.style.setProperty('--t-100', t[100]);
+      root.style.setProperty('--t-200', t[200]);
+      root.style.setProperty('--t-500', t[500]);
+      root.style.setProperty('--t-600', t[600]);
+      root.style.setProperty('--t-700', t[700]);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', t[600]);
+      localStorage.setItem('lc_theme', name);
+
+      document.querySelectorAll('#themePicker button').forEach(btn => {
+        const isActive = btn.dataset.theme === name;
+        btn.style.borderColor = isActive ? t[600] : '#e2e8f0';
+        btn.style.backgroundColor = isActive ? t[50] : '#ffffff';
+      });
+    }
+
+    applyTheme(localStorage.getItem('lc_theme') || 'emerald');
+
+
+    // ==============================
+    // TUTORIAL API KEY (V2.8.5)
+    // ==============================
+    function openApiKeyTutorial() {
+      document.getElementById("apiKeyTutorialModal").classList.remove("hidden");
+    }
+    function closeApiKeyTutorial() {
+      document.getElementById("apiKeyTutorialModal").classList.add("hidden");
+    }
+
+  </script>
+</body>
+</html>
