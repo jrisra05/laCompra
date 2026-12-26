@@ -81,7 +81,7 @@
           </h2>
           <button onclick="copyPendingList()" id="copyListBtn"
             class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg active:bg-emerald-100 flex items-center gap-1">
-            <span>Copiar lista</span>
+            <span>Compartir lista</span>
           </button>
         </div>
         <div id="pendingList" class="space-y-2"></div>
@@ -541,12 +541,22 @@
             <p class="text-sm font-semibold text-slate-900 truncate ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
             ${item.source ? `<p class="text-[11px] text-slate-400">${escapeHtml(item.source)}</p>` : ""}
           </div>
-          ${!isDone ? `<a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
-             target="walmart_search"
-             title="Buscar en Walmart"
-             class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
-            W
-          </a>` : ""}
+          ${!isDone ? `<div class="flex items-center gap-1 flex-shrink-0">
+            <a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
+               target="walmart_search"
+               title="Buscar en Walmart"
+               style="background-color:#0071ce;border-color:#005a9e;color:#ffc220;"
+               class="w-7 h-7 rounded-lg border font-extrabold text-xs flex items-center justify-center shadow-sm active:opacity-80">
+              W
+            </a>
+            <a href="https://www.supermaxonline.com/search-results.html?search=${encodeURIComponent(item.name)}"
+               target="supermax_search"
+               title="Buscar en SuperMax Online"
+               style="background-color:#26a637;border-color:#1e8c2d;"
+               class="w-7 h-7 rounded-lg border text-white font-bold text-xs flex items-center justify-center shadow-sm active:opacity-80">
+              S
+            </a>
+          </div>` : ""}
           <div class="flex items-center gap-1.5">
             <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
             <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
@@ -659,10 +669,26 @@
       const pending = Object.entries(items).filter(([, v]) => !v.done);
       const btn = document.getElementById("copyListBtn");
       if (pending.length === 0) {
-        alert("No hay artículos pendientes para copiar.");
+        alert("No hay artículos pendientes para compartir.");
         return;
       }
       const text = pending.map(([, item]) => `${item.qty || 1}x ${item.name}`).join("\n");
+
+      // En iPhone/Android con soporte nativo, abre directo el menú de compartir del sistema
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "La Compra",
+            text: text
+          });
+          return;
+        } catch (err) {
+          // Si el usuario cancela el menú, no hacemos nada
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Respaldo (PC o navegadores sin navigator.share): copiar al portapapeles
       try {
         await navigator.clipboard.writeText(text);
       } catch (e) {
