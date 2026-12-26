@@ -8,10 +8,24 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="La Compra" />
   <meta name="theme-color" content="#059669" />
+  <meta name="color-scheme" content="light" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
+    :root { color-scheme: light; }
+    body { -webkit-tap-highlight-color: transparent; color-scheme: light; }
+    .btn-walmart {
+      background-color: #0071ce !important;
+      border-color: #005a9e !important;
+      color: #ffc220 !important;
+      forced-color-adjust: none;
+    }
+    .btn-supermax {
+      background-color: #26a637 !important;
+      border-color: #1e8c2d !important;
+      color: #ffffff !important;
+      forced-color-adjust: none;
+    }
     #reader video { border-radius: 1rem; object-fit: cover; }
 
     :root {
@@ -188,7 +202,7 @@
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
         <h2 class="font-bold text-slate-900">Acerca de La Compra</h2>
-        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.1</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.2</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Creado por:</span> Israel Rivera · Generado con Gemini</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Última actualización:</span> 26 de diciembre de 2026</p>
         <button type="button" onclick="openChangelogModal()" class="mt-1 w-full bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
@@ -392,7 +406,7 @@
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
             Actualización
           </span>
-          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.1</h3>
+          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.2</h3>
           <p id="changelogDate" class="text-[11px] text-slate-500">26 de diciembre de 2026</p>
         </div>
         <button onclick="closeChangelogModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
@@ -570,15 +584,13 @@
             <a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
                target="walmart_search"
                title="Buscar en Walmart"
-               style="background-color:#0071ce;border-color:#005a9e;color:#ffc220;"
-               class="w-7 h-7 rounded-lg border font-extrabold text-xs flex items-center justify-center shadow-sm active:opacity-80">
+               class="btn-walmart w-7 h-7 rounded-lg border font-extrabold text-xs flex items-center justify-center shadow-sm active:opacity-80">
               W
             </a>
             <a href="https://www.supermaxonline.com/search-results.html?search=${encodeURIComponent(item.name)}"
                target="supermax_search"
                title="Buscar en SuperMax Online"
-               style="background-color:#26a637;border-color:#1e8c2d;"
-               class="w-7 h-7 rounded-lg border text-white font-bold text-xs flex items-center justify-center shadow-sm active:opacity-80">
+               class="btn-supermax w-7 h-7 rounded-lg border font-bold text-xs flex items-center justify-center shadow-sm active:opacity-80">
               S
             </a>
           </div>` : ""}
@@ -1389,14 +1401,14 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
     // ==============================
     // AVISO DE NUEVA VERSIÓN
     // ==============================
-    const APP_VERSION = "1.1";
+    const APP_VERSION = "1.2";
     const RELEASE_NOTES = {
       version: APP_VERSION,
       date: "26 de diciembre de 2026",
       changes: [
-        "Botón de Walmart actualizado al azul oficial (#0071ce) con la W amarilla (#ffc220).",
-        "Botón «Compartir lista» con menú nativo del teléfono (navigator.share) y respaldo al portapapeles.",
-        "Registro de versión 1.1 en Ajustes y aviso automático al actualizar la app."
+        "Declaración de color-scheme: light para evitar que el modo oscuro de Safari altere los colores.",
+        "Clases .btn-walmart y .btn-supermax con !important y forced-color-adjust: none para blindar la W amarilla y la S verde.",
+        "Versión actualizada a 1.2 en Ajustes y en el aviso automático de novedades."
       ]
     };
 
