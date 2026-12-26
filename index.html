@@ -186,11 +186,14 @@
         </button>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
         <h2 class="font-bold text-slate-900">Acerca de La Compra</h2>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.1</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Creado por:</span> Israel Rivera · Generado con Gemini</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Última actualización:</span> 26 de diciembre de 2026</p>
+        <button type="button" onclick="openChangelogModal()" class="mt-1 w-full bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
+          Ver novedades de la versión
+        </button>
       </div>
     </section>
 
@@ -376,6 +379,28 @@
       </div>
 
       <button onclick="closeApiKeyTutorial()" class="w-full bg-slate-900 active:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Changelog / What's New Modal -->
+  <div id="changelogModal" class="hidden fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            Actualización
+          </span>
+          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.1</h3>
+          <p id="changelogDate" class="text-[11px] text-slate-500">26 de diciembre de 2026</p>
+        </div>
+        <button onclick="closeChangelogModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <ul id="changelogList" class="flex-1 overflow-y-auto space-y-2 text-xs text-slate-700 leading-relaxed pr-1"></ul>
+
+      <button onclick="closeChangelogModal()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
         Entendido
       </button>
     </div>
@@ -1360,6 +1385,43 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
     function closeApiKeyTutorial() {
       document.getElementById("apiKeyTutorialModal").classList.add("hidden");
     }
+
+    // ==============================
+    // AVISO DE NUEVA VERSIÓN
+    // ==============================
+    const APP_VERSION = "1.1";
+    const RELEASE_NOTES = {
+      version: APP_VERSION,
+      date: "26 de diciembre de 2026",
+      changes: [
+        "Botón de Walmart actualizado al azul oficial (#0071ce) con la W amarilla (#ffc220).",
+        "Botón «Compartir lista» con menú nativo del teléfono (navigator.share) y respaldo al portapapeles.",
+        "Registro de versión 1.1 en Ajustes y aviso automático al actualizar la app."
+      ]
+    };
+
+    function openChangelogModal() {
+      document.getElementById("changelogTitle").textContent = `Novedades v${RELEASE_NOTES.version}`;
+      document.getElementById("changelogDate").textContent = RELEASE_NOTES.date;
+      document.getElementById("changelogList").innerHTML = RELEASE_NOTES.changes
+        .map(c => `<li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span>${escapeHtml(c)}</span></li>`)
+        .join("");
+      document.getElementById("changelogModal").classList.remove("hidden");
+    }
+
+    function closeChangelogModal() {
+      localStorage.setItem("lc_seen_version", APP_VERSION);
+      document.getElementById("changelogModal").classList.add("hidden");
+    }
+
+    function checkAppVersion() {
+      const seen = localStorage.getItem("lc_seen_version");
+      if (seen !== APP_VERSION) {
+        openChangelogModal();
+      }
+    }
+
+    checkAppVersion();
 
   </script>
 </body>
