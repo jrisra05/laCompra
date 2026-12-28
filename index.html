@@ -205,12 +205,18 @@
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
         <h2 class="font-bold text-slate-900">Acerca de La Compra</h2>
-        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.4</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.5</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Creado por:</span> Israel Rivera · Generado con Gemini</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Última actualización:</span> 28 de diciembre de 2026</p>
-        <button type="button" onclick="openChangelogModal()" class="mt-1 w-full bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
-          Ver novedades de la versión
-        </button>
+        <div class="pt-1 flex flex-col gap-2">
+          <button type="button" onclick="openChangelogModal()" class="w-full bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
+            Ver novedades de la versión
+          </button>
+          <button type="button" onclick="forceRefreshApp()" class="w-full bg-emerald-50 border border-emerald-200 active:bg-emerald-100 text-emerald-700 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Actualizar / Recargar app</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -409,7 +415,7 @@
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
             Actualización
           </span>
-          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.4</h3>
+          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.5</h3>
           <p id="changelogDate" class="text-[11px] text-slate-500">28 de diciembre de 2026</p>
         </div>
         <button onclick="closeChangelogModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
@@ -1412,16 +1418,22 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
     // ==============================
     // AVISO DE NUEVA VERSIÓN
     // ==============================
-    const APP_VERSION = "1.4";
+    const APP_VERSION = "1.5";
     const RELEASE_NOTES = {
       version: APP_VERSION,
       date: "28 de diciembre de 2026",
       changes: [
-        "Los artículos nuevos ahora aparecen automáticamente al principio (arriba) de la lista para verlos sin tener que bajar.",
-        "Favicon y ícono de pantalla de inicio (La Compra.png) integrados en la app.",
-        "Versión actualizada a 1.4 en Ajustes y en el aviso automático de novedades."
+        "Nuevo botón 'Actualizar / Recargar app' en Ajustes → Acerca de La Compra para forzar la descarga de la última versión cuando la usas desde el Home Screen sin la barra de Safari.",
+        "La recarga forzada limpia el caché de la página sin borrar tu API Key, tu carpeta de Firebase ni tu color de tema.",
+        "Versión actualizada a 1.5 en Ajustes y en el aviso automático de novedades."
       ]
     };
+
+    function forceRefreshApp() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", Date.now().toString());
+      window.location.replace(url.toString());
+    }
 
     function openChangelogModal() {
       document.getElementById("changelogTitle").textContent = `Novedades v${RELEASE_NOTES.version}`;
