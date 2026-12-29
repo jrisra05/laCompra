@@ -51,6 +51,29 @@
     .border-emerald-600 { border-color: var(--t-600) !important; }
     .focus\:ring-emerald-500:focus { --tw-ring-color: var(--t-500) !important; }
     .accent-emerald-600 { accent-color: var(--t-600) !important; }
+
+    .swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      touch-action: pan-y;
+    }
+    .swipe-actions {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: flex;
+      align-items: stretch;
+      z-index: 1;
+    }
+    .swipe-content {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    .swipe-content.dragging {
+      transition: none;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
@@ -578,45 +601,130 @@
       document.getElementById("doneList").innerHTML = done.map(([id, item]) => rowTemplate(id, item, true)).join("");
     }
 
+    let openSwipeId = null;
+
     function rowTemplate(id, item, isDone) {
       return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm ${isDone ? "opacity-60" : ""}">
-          <button onclick="toggleDone('${id}', ${!isDone})"
-            class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300"}">
-            ${isDone ? "✓" : ""}
-          </button>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-slate-900 leading-snug break-words line-clamp-2 ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
+        <div class="swipe-wrap shadow-sm ${isDone ? "opacity-60" : ""}" data-swipe-id="${id}">
+          <div class="swipe-actions">
+            <button type="button" onclick="editItemName('${id}'); closeAllSwipes();"
+              class="px-3.5 bg-amber-500 active:bg-amber-600 text-white text-xs font-bold flex items-center justify-center">
+              Editar
+            </button>
+            <button type="button" onclick="deleteItem('${id}'); closeAllSwipes();"
+              class="px-3.5 bg-rose-600 active:bg-rose-700 text-white text-xs font-bold flex items-center justify-center">
+              Borrar
+            </button>
           </div>
-          ${!isDone ? `<div class="flex items-center gap-1 flex-shrink-0">
-            <a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
-               target="_blank"
-               rel="noopener noreferrer"
-               title="Buscar en Walmart"
-               class="w-7 h-7 rounded-lg overflow-hidden shadow-sm active:opacity-80 flex-shrink-0 inline-flex items-center justify-center">
-              <svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W">
-                <rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="#0071ce" stroke="#005a9e" stroke-width="1"/>
-                <text x="14" y="18.5" text-anchor="middle" fill="#ffc220" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="900">W</text>
-              </svg>
-            </a>
-            <a href="https://www.supermaxonline.com/search-results.html?search=${encodeURIComponent(item.name)}"
-               target="_blank"
-               rel="noopener noreferrer"
-               title="Buscar en SuperMax Online"
-               class="w-7 h-7 rounded-lg overflow-hidden shadow-sm active:opacity-80 flex-shrink-0 inline-flex items-center justify-center">
-              <svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="S">
-                <rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="#26a637" stroke="#1e8c2d" stroke-width="1"/>
-                <text x="14" y="18.5" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800">S</text>
-              </svg>
-            </a>
-          </div>` : ""}
-          <div class="flex items-center gap-1.5">
-            <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
-            <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
-            <button onclick="changeQty('${id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">+</button>
+          <div class="swipe-content bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3"
+            ontouchstart="onSwipeStart(event, '${id}')"
+            ontouchmove="onSwipeMove(event, '${id}')"
+            ontouchend="onSwipeEnd(event, '${id}')">
+            <button onclick="toggleDone('${id}', ${!isDone})"
+              class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300"}">
+              ${isDone ? "✓" : ""}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-slate-900 leading-snug break-words line-clamp-2 ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
+            </div>
+            ${!isDone ? `<div class="flex items-center gap-1 flex-shrink-0">
+              <a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="Buscar en Walmart"
+                 class="w-7 h-7 rounded-lg overflow-hidden shadow-sm active:opacity-80 flex-shrink-0 inline-flex items-center justify-center">
+                <svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W">
+                  <rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="#0071ce" stroke="#005a9e" stroke-width="1"/>
+                  <text x="14" y="18.5" text-anchor="middle" fill="#ffc220" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="900">W</text>
+                </svg>
+              </a>
+              <a href="https://www.supermaxonline.com/search-results.html?search=${encodeURIComponent(item.name)}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="Buscar en SuperMax Online"
+                 class="w-7 h-7 rounded-lg overflow-hidden shadow-sm active:opacity-80 flex-shrink-0 inline-flex items-center justify-center">
+                <svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="S">
+                  <rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="#26a637" stroke="#1e8c2d" stroke-width="1"/>
+                  <text x="14" y="18.5" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800">S</text>
+                </svg>
+              </a>
+            </div>` : ""}
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
+              <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
+              <button onclick="changeQty('${id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">+</button>
+            </div>
           </div>
         </div>
       `;
+    }
+
+    const swipeState = { id: null, startX: 0, startY: 0, currentX: 0, locked: false };
+    const SWIPE_REVEAL = 132;
+
+    function onSwipeStart(e, id) {
+      if (openSwipeId && openSwipeId !== id) closeAllSwipes();
+      const t = e.touches[0];
+      swipeState.id = id;
+      swipeState.startX = t.clientX;
+      swipeState.startY = t.clientY;
+      swipeState.currentX = openSwipeId === id ? -SWIPE_REVEAL : 0;
+      swipeState.locked = false;
+      const el = document.querySelector(`[data-swipe-id="${id}"] .swipe-content`);
+      if (el) el.classList.add("dragging");
+    }
+
+    function onSwipeMove(e, id) {
+      if (swipeState.id !== id) return;
+      const t = e.touches[0];
+      const dx = t.clientX - swipeState.startX;
+      const dy = t.clientY - swipeState.startY;
+      if (!swipeState.locked && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+        swipeState.id = null;
+        return;
+      }
+      if (Math.abs(dx) > 8) swipeState.locked = true;
+      if (!swipeState.locked) return;
+      const base = openSwipeId === id ? -SWIPE_REVEAL : 0;
+      const nextX = Math.max(-SWIPE_REVEAL, Math.min(0, base + dx));
+      swipeState.currentX = nextX;
+      const el = document.querySelector(`[data-swipe-id="${id}"] .swipe-content`);
+      if (el) el.style.transform = `translateX(${nextX}px)`;
+    }
+
+    function onSwipeEnd(e, id) {
+      if (swipeState.id !== id) return;
+      const el = document.querySelector(`[data-swipe-id="${id}"] .swipe-content`);
+      if (el) el.classList.remove("dragging");
+      const shouldOpen = swipeState.currentX < -SWIPE_REVEAL * 0.4;
+      if (el) el.style.transform = shouldOpen ? `translateX(-${SWIPE_REVEAL}px)` : "translateX(0px)";
+      openSwipeId = shouldOpen ? id : null;
+      swipeState.id = null;
+    }
+
+    function closeAllSwipes() {
+      document.querySelectorAll("[data-swipe-id] .swipe-content").forEach(el => {
+        el.style.transform = "translateX(0px)";
+      });
+      openSwipeId = null;
+    }
+
+    async function editItemName(id) {
+      const item = items[id];
+      if (!item || !getListNode()) return;
+      const next = prompt("Editar nombre del artículo:", item.name);
+      if (!next || !next.trim() || next.trim() === item.name) return;
+      await fetch(`${fbUrl}/${getListNode()}/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ name: next.trim() })
+      });
+      await loadItems();
+    }
+
+    async function deleteItem(id) {
+      if (!getListNode()) return;
+      await fetch(`${fbUrl}/${getListNode()}/${id}.json`, { method: "DELETE" });
+      await loadItems();
     }
 
     function escapeHtml(s) {
@@ -1431,6 +1539,7 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
         "Los nombres largos de artículos ahora pueden ocupar hasta 2 líneas para que se lean completos sin cortarse.",
         "Se eliminó el subtítulo de origen (Gemini Vision, Receta, Código de barras, etc.) debajo de cada artículo para una lista más limpia.",
         "Al escanear un código de barras (o reemplazar un producto existente) puedes editar el texto antes de guardarlo en la lista.",
+        "Gesto de deslizar (swipe) hacia la izquierda en cada artículo para Editar o Borrar.",
         "Versión consolidada en 1.6 en Ajustes y en el aviso automático de novedades."
       ]
     };
