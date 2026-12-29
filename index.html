@@ -205,9 +205,9 @@
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
         <h2 class="font-bold text-slate-900">Acerca de La Compra</h2>
-        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.5</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Versión:</span> 1.6</p>
         <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Creado por:</span> Israel Rivera · Generado con Gemini</p>
-        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Última actualización:</span> 28 de diciembre de 2026</p>
+        <p class="text-xs text-slate-600"><span class="font-semibold text-slate-800">Última actualización:</span> 29 de diciembre de 2026</p>
         <div class="pt-1 flex flex-col gap-2">
           <button type="button" onclick="openChangelogModal()" class="w-full bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
             Ver novedades de la versión
@@ -415,8 +415,8 @@
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
             Actualización
           </span>
-          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.5</h3>
-          <p id="changelogDate" class="text-[11px] text-slate-500">28 de diciembre de 2026</p>
+          <h3 id="changelogTitle" class="font-bold text-slate-900 text-base mt-1">Novedades v1.6</h3>
+          <p id="changelogDate" class="text-[11px] text-slate-500">29 de diciembre de 2026</p>
         </div>
         <button onclick="closeChangelogModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
       </div>
@@ -586,8 +586,7 @@
             ${isDone ? "✓" : ""}
           </button>
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-slate-900 truncate ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
-            ${item.source ? `<p class="text-[11px] text-slate-400">${escapeHtml(item.source)}</p>` : ""}
+            <p class="text-sm font-semibold text-slate-900 leading-snug break-words line-clamp-2 ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
           </div>
           ${!isDone ? `<div class="flex items-center gap-1 flex-shrink-0">
             <a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
@@ -833,7 +832,10 @@ Si NO está en la lista, responde EXACTAMENTE: NO`;
             `Ya tienes "${matchedName}" en tu lista.\n\n¿Quieres REEMPLAZAR el nombre por "${pName}"?\n(Pulsa Aceptar para reemplazar, o Cancelar para mantener "${matchedName}")`
           );
           if (replace) {
-            await replaceItemName(matchedName, pName, code, source);
+            const edited = prompt("Edita el nombre antes de guardarlo:", pName);
+            if (edited && edited.trim()) {
+              await replaceItemName(matchedName, edited.trim(), code, source);
+            }
             return;
           }
         }
@@ -843,7 +845,10 @@ Si NO está en la lista, responde EXACTAMENTE: NO`;
         }
         return;
       }
-      await addItemByName(pName, code, source);
+      const confirmed = prompt("Producto detectado (edita el nombre si quieres):", pName);
+      if (confirmed && confirmed.trim()) {
+        await addItemByName(confirmed.trim(), code, source);
+      }
     }
 
     async function onBarcodeScanned(code) {
@@ -1418,14 +1423,15 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
     // ==============================
     // AVISO DE NUEVA VERSIÓN
     // ==============================
-    const APP_VERSION = "1.5";
+    const APP_VERSION = "1.6";
     const RELEASE_NOTES = {
       version: APP_VERSION,
-      date: "28 de diciembre de 2026",
+      date: "29 de diciembre de 2026",
       changes: [
-        "Nuevo botón 'Actualizar / Recargar app' en Ajustes → Acerca de La Compra para forzar la descarga de la última versión cuando la usas desde el Home Screen sin la barra de Safari.",
-        "La recarga forzada limpia el caché de la página sin borrar tu API Key, tu carpeta de Firebase ni tu color de tema.",
-        "Versión actualizada a 1.5 en Ajustes y en el aviso automático de novedades."
+        "Los nombres largos de artículos ahora pueden ocupar hasta 2 líneas para que se lean completos sin cortarse.",
+        "Se eliminó el subtítulo de origen (Gemini Vision, Receta, Código de barras, etc.) debajo de cada artículo para una lista más limpia.",
+        "Al escanear un código de barras (o reemplazar un producto existente) puedes editar el texto antes de guardarlo en la lista.",
+        "Versión consolidada en 1.6 en Ajustes y en el aviso automático de novedades."
       ]
     };
 
